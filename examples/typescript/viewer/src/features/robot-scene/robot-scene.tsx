@@ -34,7 +34,7 @@ const SO101_JOINTS = [
 ];
 type Position = [number, number, number];
 const CAMERA_UP: Position = [0, 0, 1];
-const DEFAULT_CAMERA_POSITION: Position = [0.65, -0.65, 0.55];
+const DEFAULT_CAMERA_POSITION: Position = [0.502, -0.454, 0.426];
 const DEFAULT_CAMERA_TARGET: Position = [0.16, 0, 0.14];
 type SceneArm = {
   arm: string;
