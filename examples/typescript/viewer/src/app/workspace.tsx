@@ -1,6 +1,6 @@
 import type { LiveRun, StationState } from "hebbian-rua";
 import { commandPlan, commandWasLimited } from "hebbian-rua";
-import { BotIcon, HandIcon, TriangleAlertIcon, XIcon } from "lucide-react";
+import { BotIcon, HandIcon, TriangleAlertIcon } from "lucide-react";
 import {
   type ReactNode,
   useCallback,
@@ -146,25 +146,7 @@ export function WorkspaceApp({
   const navigatedWithinViewer = useRef(false);
   const [routePage, settingsSection] = route.split("/");
   const page = routePage === "#settings" ? "settings" : "workspace";
-  const [exampleBannerDismissed, setExampleBannerDismissed] = useState(false);
   const workspacePage = useRef<HTMLElement>(null);
-  const measureExampleBanner = useCallback((banner: HTMLElement | null) => {
-    const workspace = banner?.parentElement;
-    if (!banner || !workspace) return;
-    const updateBannerHeight = () => {
-      workspace.style.setProperty(
-        "--example-banner-height",
-        `${banner.offsetHeight}px`,
-      );
-    };
-    updateBannerHeight();
-    const observer = new ResizeObserver(updateBannerHeight);
-    observer.observe(banner);
-    return () => {
-      observer.disconnect();
-      workspace.style.removeProperty("--example-banner-height");
-    };
-  }, []);
   const [controlMode, setControlMode] = useState<ControlMode>(() => {
     try {
       return sessionStorage.getItem(CONTROL_MODE_KEY) === "manual"
@@ -404,39 +386,6 @@ export function WorkspaceApp({
         <h1 id="workspace" className="workspace-jump-target" tabIndex={-1}>
           Workspace
         </h1>
-        {!exampleBannerDismissed && (
-          <aside
-            ref={measureExampleBanner}
-            aria-label="Viewer example"
-            className="workspace-example-banner mb-4 flex items-start gap-3 rounded-lg border bg-card px-4 py-3 text-sm text-card-foreground"
-          >
-            <p className="m-0">
-              <strong>Example viewer.</strong> This only runs a simple agent
-              loop. Runs are recorded by default and use disk space; change in{" "}
-              <a href="#settings/recording">Settings</a>. See the{" "}
-              <a
-                className="underline"
-                href="https://github.com/Hebbian-Robotics/rua/tree/main/examples/typescript/agent"
-              >
-                example SDK usage
-              </a>{" "}
-              to extend or build your own.
-            </p>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="ms-auto"
-              aria-label="Dismiss example viewer banner"
-              onClick={() => {
-                workspacePage.current?.focus({ preventScroll: true });
-                setExampleBannerDismissed(true);
-              }}
-            >
-              <XIcon aria-hidden="true" />
-            </Button>
-          </aside>
-        )}
         <nav
           className="workspace-section-links"
           aria-label="Workspace sections"
