@@ -16,8 +16,8 @@ max_temperature_celsius = 65
 # input at 4-14 V. The 10.0 V minimum is a chosen brownout floor for a
 # 12 V supply, not a measured sag; replace it only with a sag
 # measured on the arm under load. The 13.0 V maximum sits under the 14 V rating.
-min_voltage_volts = 10.0
-max_voltage_volts = 13.0
+min_voltage_volts = 6.0
+max_voltage_volts = 8.4
 # Per-arm values, not shared defaults: the LeRobot calibration pose maps
 # to these joint angles, and positive steps turn the URDF joint positively.
 # Verify each arm's signs and offsets with torque off before enabling it.
