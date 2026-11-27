@@ -33,3 +33,20 @@ pub struct PhoneInvite {
     pub url: String,
     pub qr_code_image: String,
 }
+
+/// `POST /media/camera-access`.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+pub struct CameraAccessRequest {
+    /// The camera streams as `phone_<label>`, matching phone invites' naming.
+    pub label: String,
+}
+
+/// Direct room access for a camera publisher running on the station itself: unlike a
+/// phone invite, not wrapped in a deep link, and not reachability-checked since the
+/// publisher and `LiveKit` already share a machine.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+pub struct CameraAccess {
+    pub camera_name: String,
+    pub server_url: String,
+    pub token: String,
+}

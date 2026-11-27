@@ -1,17 +1,17 @@
 use hebbian_contracts::{
-    ActionSequenceRecord, ActionSequenceRequest, ActionSequenceStartRequest, CameraListing,
-    ClientMessage, CommandAnswer, CommandCancellationRequest, CommandSubmissionRequest,
-    CompilationArtifact, CompilationOutcome, ControllerStatus, GroupCommandSubmissionRequest,
-    LeaseAcquireRequest, LeaseCameraReport, LeaseGrant, LeaseRefusal, LeaseRevokeRequest,
-    LeaseToken, MediaStatusReport, ObservationAnswer, ObservationRequest, OperationCompletion,
-    OperationStatus, PhoneInvite, PhoneInviteRequest, PosePreviewBatchRequest,
-    PosePreviewBatchResponse, ReconnectRequest, RecordingStatus, RoomAccess,
-    RunCompiledProgramRequest, RunEvent, RunSpansRequest, SequenceCameraHistory, ServerMessage,
-    StationInstance, StationState, StreamGoalUpdateRequest, TraceFile,
+    ActionSequenceRecord, ActionSequenceRequest, ActionSequenceStartRequest, CameraAccess,
+    CameraAccessRequest, CameraListing, ClientMessage, CommandAnswer, CommandCancellationRequest,
+    CommandSubmissionRequest, CompilationArtifact, CompilationOutcome, ControllerStatus,
+    GroupCommandSubmissionRequest, LeaseAcquireRequest, LeaseCameraReport, LeaseGrant,
+    LeaseRefusal, LeaseRevokeRequest, LeaseToken, MediaStatusReport, ObservationAnswer,
+    ObservationRequest, OperationCompletion, OperationStatus, PhoneInvite, PhoneInviteRequest,
+    PosePreviewBatchRequest, PosePreviewBatchResponse, ReconnectRequest, RecordingStatus,
+    RoomAccess, RunCompiledProgramRequest, RunEvent, RunSpansRequest, SequenceCameraHistory,
+    ServerMessage, StationInstance, StationState, StreamGoalUpdateRequest, TraceFile,
 };
 use schemars::generate::SchemaSettings;
 use schemars::{JsonSchema, SchemaGenerator};
-use serde_json::{Map, Value, json};
+use serde_json::{json, Map, Value};
 
 type SchemaOf = fn(&mut SchemaGenerator) -> Value;
 
@@ -420,6 +420,15 @@ pub fn routes() -> Vec<Route> {
             "Create an invite from a loopback connection to stream a phone as camera `phone_<label>`. Returns 409 when `LIVEKIT_URL` is not a `wss://` address a phone can reach.",
             Some(schema_of::<PhoneInviteRequest>),
             Reply::Json(schema_of::<PhoneInvite>),
+            true,
+        ),
+        route(
+            "camera_access",
+            "post",
+            "/media/camera-access",
+            "From a loopback connection, mint direct room access to stream a camera publisher running on the station itself as `phone_<label>`. Unlike a phone invite, not wrapped in a deep link and not reachability-checked.",
+            Some(schema_of::<CameraAccessRequest>),
+            Reply::Json(schema_of::<CameraAccess>),
             true,
         ),
         route(

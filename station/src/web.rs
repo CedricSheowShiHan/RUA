@@ -16,9 +16,9 @@ use axum::{Json, Router};
 
 use crate::lease_routes::{Refusal, ServedArms, refusal};
 use crate::recording::{RecordingConfiguration, RecordingManager};
-use hebbian_contracts::{PhoneInvite, PhoneInviteRequest};
+use hebbian_contracts::{CameraAccess, CameraAccessRequest, PhoneInvite, PhoneInviteRequest};
 use hebbian_rua_core::control_link::LinkHandle;
-use station_access::{Credentials, WatcherRole, new_room_name};
+use station_access::{CameraLifetime, Credentials, WatcherRole, new_room_name};
 
 pub const DEFAULT_PHONE_PAGE_URL: &str = "https://hebbian-robotics.github.io/livekit-cameras/";
 
@@ -147,6 +147,32 @@ async fn create_phone_invite(
         .into_response())
 }
 
+async fn create_camera_access(
+    State(access): State<Arc<Access>>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    Json(request): Json<CameraAccessRequest>,
+) -> Result<Response, Refusal> {
+    if !peer.ip().to_canonical().is_loopback() {
+        return Err(refusal(
+            StatusCode::FORBIDDEN,
+            "Create camera access from the station itself",
+        ));
+    }
+    let camera_name = format!("phone_{}", request.label);
+    let room_access = credentials(&access)?
+        .camera_access(&access.room, &camera_name, CameraLifetime::Station)
+        .map_err(|error| refusal(StatusCode::BAD_REQUEST, error.to_string()))?;
+    Ok((
+        [(header::CACHE_CONTROL, HeaderValue::from_static("no-store"))],
+        Json(CameraAccess {
+            camera_name,
+            server_url: room_access.server_url,
+            token: room_access.token,
+        }),
+    )
+        .into_response())
+}
+
 pub struct Mounted {
     pub recording: RecordingManager,
     pub arms: ServedArms,
@@ -249,6 +275,7 @@ pub fn mount(
         )
         .route("/media/access-token", get(create_token))
         .route("/media/phone-invites", post(create_phone_invite))
+        .route("/media/camera-access", post(create_camera_access))
         .with_state(access)
         .route(
             "/media/status",
