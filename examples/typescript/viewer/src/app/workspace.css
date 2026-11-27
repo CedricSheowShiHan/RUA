@@ -217,6 +217,7 @@ details summary {
 .agent-control,
 .manual-control {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 18px;
   font-size: 14px;
